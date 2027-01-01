@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>소그룹 매일 암송</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#fbfaf7;color:#1d2a44;font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:64px}
+.hero{background:#1d2a44;color:#fff;padding:18px 20px 16px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kicker{font-size:14px;font-weight:700;color:#ffd8b5}
+.muted-l{font-size:13px;color:#c9d3e6;text-align:right}
+h1{margin:0;font-family:"Nanum Myeongjo","Batang",serif;font-size:30px;line-height:1.15}
+.verses{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.v{display:flex;gap:8px;font-family:"Nanum Myeongjo","Batang",serif;font-size:15px;line-height:1.6;color:#eef2f8}
+.v b{color:#ffd8b5;flex:none;width:14px}
+.btn2{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:14px;font-weight:500}
+.body{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 0 #ece8e0}
+.rec{display:flex;align-items:center;gap:14px}
+.mic{width:64px;height:64px;flex:none;border-radius:50%;border:none;background:#b0560f;display:flex;align-items:center;justify-content:center}
+.mic.on{background:#c0392b}
+.t15{font-size:15px;font-weight:700}
+.t13{font-size:13px;color:#5b6577}
+.link{font-size:13px;font-weight:500;color:#1d2a44;text-decoration:underline;background:none;border:none;padding:0;text-align:left}
+.pills{display:flex;gap:8px}
+.pill{flex:1;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.45}
+.must{background:#fff1e5;color:#8a4a17}.opt{background:#eef3ee;color:#2f5d46}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 4px}
+.av{display:flex;flex-direction:column;align-items:center;gap:2px}
+.av span:first-child{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.av span:last-child{font-size:10px;color:#5b6577;white-space:nowrap}
+.done{background:#1d2a44;color:#fff}.not{background:#ece8e0;color:#7a8496}
+.orange{color:#b0560f;font-weight:700;font-size:14px;background:none;border:none;padding:0;text-align:left}
+.primary{min-height:48px;border-radius:12px;border:none;background:#b0560f;color:#fff;font-size:16px;font-weight:700;flex:1}
+.ghost{min-height:48px;border-radius:12px;border:1px solid #d9d4ca;background:#fff;color:#1d2a44;font-size:15px;font-weight:500;flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:#fff;border-top:1px solid #ece8e0}
+nav div{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{min-height:58px;border:none;background:none;font-size:13px;color:#5b6577}
+nav button.cur{color:#b0560f;font-weight:700}
+.page{display:none}.page.cur{display:block}
+.head{padding:20px 16px 6px}.head h2{margin:0;font-size:22px;font-weight:900}
+.item{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 #ece8e0;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.play{width:42px;height:42px;flex:none;border-radius:50%;border:none;background:#1d2a44;display:flex;align-items:center;justify-content:center}
+.play.on{background:#b0560f}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #e3ded4;background:#fff;color:#3c4658;font-size:13px}
+.chip.sel{border-color:#b0560f;background:#fff1e5;color:#8a4a17;font-weight:700}
+.who{font-size:12px;color:#7a8496}
+table{border-collapse:separate;border-spacing:3px;width:100%}
+th{font-size:11px;color:#7a8496;font-weight:700}
+td.n{font-size:13px;white-space:nowrap;padding-right:4px}
+td.n small{font-size:11px;color:#7a8496}
+td.c div{height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.ok{background:#1d2a44;color:#fff}.late{background:#f3b483;color:#5a2d0c}.none{background:#ece8e0;color:#a0a7b3}.miss{background:#f6e3e0;color:#a2463a}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#5b6577;padding:8px 4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+.rule{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 0 #ece8e0;margin-bottom:8px}
+.tag{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.wk{display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px 14px;border:1px solid #ece8e0;background:#fff;margin-bottom:8px}
+.wk.cur{background:#1d2a44;border-color:#1d2a44;color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(29,42,68,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.overlay.show{display:flex}
+.sheet{background:#fbfaf7;border-radius:18px;padding:20px;max-width:440px;width:100%}
+.names{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.names button{min-height:48px;border-radius:12px;border:1px solid #e3ded4;background:#fff;font-size:15px;color:#1d2a44}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#1d2a44;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:20;max-width:90%}
+.empty{font-size:14px;color:#7a8496;padding:20px 4px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 오늘 -->
+  <section class="page cur" id="p-today">
+    <div class="hero">
+      <div class="row"><span class="kicker" id="kicker">소그룹 매일 암송</span><span class="muted-l" id="dayinfo"></span></div>
+      <h1 id="ref">시편 90편</h1>
+      <div class="verses" id="verses"></div>
+      <div class="row">
+        <button class="btn2" id="hideBtn">본문 가리기</button>
+        <button class="btn2" id="meBtn">나: 이름 고르기</button>
+      </div>
+    </div>
+    <div class="body">
+      <div class="card">
+        <div class="rec" id="recIdle">
+          <button class="mic" id="micBtn" aria-label="녹음하기">
+            <svg id="micIcon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg>
+          </button>
+          <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+            <span class="t15" id="recTitle">오늘 녹음 올리기</span>
+            <span class="t13" id="recLabel">본문 가리고 · "시편 90편"부터</span>
+            <button class="link" id="fileBtn">폰에 녹음한 파일 올리기</button>
+            <input type="file" id="fileIn" accept="audio/*,.m4a,.mp3,.wav,.aac" style="display:none">
+            <input type="file" id="capIn" accept="audio/*" capture style="display:none">
+          </div>
+        </div>
+        <div id="recDone" style="display:none;flex-direction:column;gap:10px">
+          <span class="t15">녹음을 들어 보고 올려 주세요</span>
+          <audio id="preview" controls style="width:100%"></audio>
+          <div class="row"><button class="ghost" id="redoBtn">다시 녹음</button><button class="primary" id="sendBtn">올리기</button></div>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill must"><b>필수</b> 저녁 9시까지 · 매일 · 한 주 동안 같은 구절</span>
+        <span class="pill opt"><b>선택</b> 다른 분 녹음 듣고 반응하기</span>
+      </div>
+      <div>
+        <div class="row" style="font-size:14px;margin-bottom:8px"><b>오늘 올린 사람</b><span class="t13" id="doneCount"></span></div>
+        <div class="grid7" id="people"></div>
+        <div style="margin-top:10px"><button class="orange" data-go="listen">올라온 녹음 듣고 반응하기 →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 함께 듣기 -->
+  <section class="page" id="p-listen">
+    <div class="head"><h2>올라온 녹음</h2><div class="t13" id="listenSub"></div></div>
+    <div class="body" style="padding-top:6px">
+      <div class="chips" id="dayChips"></div>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <!-- 진도판 -->
+  <section class="page" id="p-board">
+    <div class="head"><h2 id="boardTitle">진도판</h2><div class="t13" id="boardSub"></div></div>
+    <div class="body" style="padding:6px 10px">
+      <table id="board"></table>
+      <div class="legend"><span><i class="ok"></i>9시 전</span><span><i class="late"></i>9시 넘어</span><span><i class="miss"></i>빠짐</span><span><i class="none"></i>아직</span></div>
+    </div>
+  </section>
+
+  <!-- 규칙·구절 -->
+  <section class="page" id="p-plan">
+    <div class="head"><h2>우리 약속</h2></div>
+    <div class="body" style="padding-top:6px" id="rules"></div>
+    <div class="head" style="padding-top:8px"><h2 style="font-size:18px">시편 90편 주차별 구절</h2></div>
+    <div class="body" style="padding-top:6px" id="weeks"></div>
+  </section>
+</div>
+
+<nav><div>
+  <button data-go="today" class="cur">오늘</button>
+  <button data-go="listen">함께 듣기</button>
+  <button data-go="board">진도판</button>
+  <button data-go="plan">규칙·구절</button>
+</div></nav>
+
+<div class="overlay" id="namePick"><div class="sheet">
+  <div class="t15">내 이름을 골라 주세요</div>
+  <div class="t13" style="margin-top:4px">이 폰에 기억해 둡니다. 나중에 위의 "나" 버튼으로 바꿀 수 있어요.</div>
+  <div class="names" id="names"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 설정: 필요하면 여기만 고치세요 ===== */
+var API_URL = '';                  // ← 따옴표 사이에 구글 웹 앱 주소(https://script.google.com/macros/s/…/exec)를 붙여넣으세요
+var START = '2027-01-01';          // 1주차 첫날
+var DEADLINE = '21:00';            // 마감 시각
+var MEMBERS = [];                  // 명단은 구글 서버(Code.gs)에서 받아옵니다
+var REACTIONS = ['아멘','잘 외우셨어요','함께 힘내요'];
+var WEEKS = [
+  { ref:'시편 90:1-4', verses:[
+    [1,'주여 주는 대대에 우리의 거처가 되셨나이다'],
+    [2,'산이 생기기 전, 땅과 세계도 주께서 조성하시기 전 곧 영원부터 영원까지 주는 하나님이시니이다'],
+    [3,'주께서 사람을 티끌로 돌아가게 하시고 말씀하시기를 너희 인생들은 돌아가라 하셨사오니'],
+    [4,'주의 목전에는 천 년이 지나간 어제 같으며 밤의 한 순간 같을 뿐임이니이다'] ]},
+  { ref:'시편 90:5-8', verses:[] },   // 본문은 [5,'...'] 형식으로 넣어 주세요
+  { ref:'시편 90:9-12', verses:[] },
+  { ref:'시편 90:13-17', verses:[] }
+];
+/* ========================================= */
+
+var state = { recordings:[], reactions:[], now:null };
+var me = null, hide = false, tab = 'today', listenDay = null;
+var audioCache = {}, player = null, playingId = null;
+var mediaRec = null, chunks = [], recStart = 0, recTimer = null, recBlob = null, recSec = 0, stream = null;
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display='none';},2600); }
+function store(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+/* --- 서버 호출 (미리보기용 가짜 서버 포함) --- */
+var api = (function(){
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    return function(fn, args){ return new Promise(function(res, rej){ var r=google.script.run.withSuccessHandler(res).withFailureHandler(function(e){ rej(e && e.message ? e.message : String(e)); }); r[fn].apply(r, args||[]); }); };
+  }
+  if (API_URL) {
+    return function(fn, args){
+      return fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, args:args||[]}) })
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if(!j.ok) throw j.error || '오류'; return j.data; })
+        .catch(function(e){ throw (typeof e==='string' ? e : '연결이 원활하지 않아요'); });
+    };
+  }
+  if (location.protocol !== 'file:') {
+    return function(){ return Promise.reject('설정이 아직 안 됐어요 (API_URL 비어 있음)'); };
+  }
+  var MOCK_MEMBERS = ['이원식 br','박성경 sr','이응복 br','전수정 sr','이성민 br','신순찬 br','최옥경 sr','신비 br','신별 br','최선미 sr','정지호 br','유소영 sr','유근희 br','김수란 sr'];
+  var mock = { recordings:[
+    {id:'a',date:'2027-01-01',name:'박성경 sr',time:'19:12',sec:51},{id:'b',date:'2027-01-01',name:'이응복 br',time:'18:40',sec:58},
+    {id:'c',date:'2027-01-01',name:'최옥경 sr',time:'21:20',sec:55},{id:'d',date:'2026-12-31',name:'정지호 br',time:'07:15',sec:47}], reactions:[{id:'a',who:'이응복 br',type:'아멘'}] };
+  return function(fn, args){ return new Promise(function(res){ setTimeout(function(){
+    var now='2027-01-01T20:10:00';
+    if(fn==='upload'){ mock.recordings.push({id:'m'+Date.now(),date:'2027-01-01',name:args[0],time:'20:10',sec:args[3]}); }
+    if(fn==='react'){ var i=mock.reactions.findIndex(function(r){return r.id===args[0]&&r.who===args[1];}); if(i>=0){ if(mock.reactions[i].type===args[2]) mock.reactions.splice(i,1); else mock.reactions[i].type=args[2]; } else mock.reactions.push({id:args[0],who:args[1],type:args[2]}); }
+    if(fn==='getAudio'){ return res({mime:'audio/wav',b64:'UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='}); }
+    res({now:now,members:MOCK_MEMBERS,recordings:mock.recordings.slice(),reactions:mock.reactions.slice()}); },300); }); };
+})();
+
+/* --- 날짜 계산 (한국 시간, 서버 기준) --- */
+function dnum(s){ var p=s.split('-'); return Date.UTC(+p[0],+p[1]-1,+p[2])/86400000; }
+function dstr(n){ var d=new Date(n*86400000); return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2); }
+var WD = ['일','월','화','수','목','금','토'];
+function wd(n){ return WD[new Date(n*86400000).getUTCDay()]; }
+function md(n){ var d=new Date(n*86400000); return (d.getUTCMonth()+1)+'/'+d.getUTCDate(); }
+function today(){ return state.now ? state.now.slice(0,10) : dstr(Math.floor(Date.now()/86400000)); }
+function dayIndex(){ return dnum(today()) - dnum(START); }
+function weekNo(){ var i=dayIndex(); return i<0 ? 1 : Math.min(WEEKS.length, Math.floor(i/7)+1); }
+
+function latestByPerson(date){
+  var m={};
+  state.recordings.forEach(function(r){ if(r.date===date){ if(!m[r.name] || r.time>=m[r.name].time) m[r.name]=r; } });
+  return m;
+}
+function short(n){ var b=n.split(' ')[0]; return b.length>2 ? b.slice(1) : b; }
+
+/* --- 그리기 --- */
+function renderToday(){
+  var w=WEEKS[weekNo()-1], i=dayIndex();
+  $('kicker').textContent='소그룹 매일 암송 · '+weekNo()+'주차';
+  var n=dnum(today());
+  $('dayinfo').textContent = md(n)+' ('+wd(n)+') · '+(i>=0 ? (i%7+1)+'일째' : '시작 전')+' · 마감 9시';
+  $('ref').textContent=w.ref;
+  var box=$('verses'); box.innerHTML='';
+  if(!w.verses.length){ box.appendChild(el('div','v','본문은 단톡방 공지를 봐 주세요')); }
+  w.verses.forEach(function(v){ var d=el('div','v'); d.appendChild(el('b',null,String(v[0]))); d.appendChild(el('span',null, hide ? v[1].split(' ')[0]+' ……' : v[1])); box.appendChild(d); });
+  $('hideBtn').textContent = hide ? '본문 보이기' : '본문 가리기';
+  $('meBtn').textContent = me ? '나: '+me : '나: 이름 고르기';
+  var done=latestByPerson(today()), cnt=0, pg=$('people'); pg.innerHTML='';
+  MEMBERS.forEach(function(m){ var on=!!done[m]; if(on) cnt++; var a=el('span','av'); a.appendChild(el('span', on?'done':'not', short(m))); a.appendChild(el('span',null,m.split(' ')[0])); pg.appendChild(a); });
+  $('doneCount').textContent=cnt+' / '+MEMBERS.length+'명';
+}
+
+function renderListen(){
+  var t=dnum(today());
+  if(!listenDay) listenDay=today();
+  var chips=$('dayChips'); chips.innerHTML='';
+  [0,1,2].forEach(function(k){ var ds=dstr(t-k); var b=el('button','chip'+(ds===listenDay?' sel':''), k===0?'오늘':k===1?'어제':md(t-k)+' ('+wd(t-k)+')'); b.onclick=function(){ listenDay=ds; renderListen(); }; chips.appendChild(b); });
+  $('listenSub').textContent = WEEKS[weekNo()-1].ref+' · 듣고 반응하면 더 좋아요 (선택)';
+  var m=latestByPerson(listenDay), arr=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a.time<b.time?1:-1;});
+  var list=$('list'); list.innerHTML='';
+  if(!arr.length){ list.appendChild(el('div','empty','아직 올라온 녹음이 없어요')); return; }
+  arr.forEach(function(r){
+    var rx=state.reactions.filter(function(x){return x.id===r.id;});
+    var mine=me ? rx.filter(function(x){return x.who===me;})[0] : null;
+    var it=el('div','item'), top=el('div','row');
+    var pb=el('button','play'+(playingId===r.id?' on':'')); pb.setAttribute('aria-label','재생');
+    pb.innerHTML = playingId===r.id ? '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="#fff"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg>';
+    pb.onclick=function(){ togglePlay(r.id); };
+    var info=el('div'); info.style.cssText='display:flex;flex-direction:column;flex:1;min-width:0';
+    info.appendChild(el('span','t15',r.name));
+    var late = r.time > DEADLINE ? ' · 9시 넘어' : '';
+    info.appendChild(el('span','who', r.time+' 올림'+(r.sec?' · '+Math.floor(r.sec/60)+':'+('0'+(r.sec%60)).slice(-2):'')+late));
+    top.appendChild(pb); top.appendChild(info); top.appendChild(el('span','who','반응 '+rx.length));
+    top.style.justifyContent='flex-start'; top.style.gap='10px';
+    it.appendChild(top);
+    var ch=el('div','chips');
+    REACTIONS.forEach(function(t){ var c=el('button','chip'+(mine&&mine.type===t?' sel':''), t); c.onclick=function(){ doReact(r.id,t); }; ch.appendChild(c); });
+    it.appendChild(ch);
+    if(rx.length){ it.appendChild(el('div','who', rx.map(function(x){return x.who.split(' ')[0]+' '+x.type;}).join(' · '))); }
+    list.appendChild(it);
+  });
+}
+
+function renderBoard(){
+  var wk=weekNo(), s=dnum(START)+(wk-1)*7, t=dnum(today());
+  $('boardTitle').textContent=wk+'주차 진도판 · '+WEEKS[wk-1].ref;
+  $('boardSub').textContent=md(s)+'('+wd(s)+') ~ '+md(s+6)+'('+wd(s+6)+') · 매일 저녁 9시까지';
+  var tb=$('board'); tb.innerHTML='';
+  var hr=el('tr'); hr.appendChild(el('th',null,'이름'));
+  for(var d=0; d<7; d++){ hr.appendChild(el('th',null,md(s+d).split('/')[1]+' '+wd(s+d))); }
+  tb.appendChild(hr);
+  var per={}; for(var d2=0; d2<7; d2++){ per[d2]=latestByPerson(dstr(s+d2)); }
+  MEMBERS.forEach(function(m){
+    var tr=el('tr'), nm=el('td','n'); var p=m.split(' '); nm.appendChild(document.createTextNode(p[0]+' ')); nm.appendChild(el('small',null,p[1])); tr.appendChild(nm);
+    for(var d=0; d<7; d++){
+      var r=per[d][m], day=s+d, cls, txt='';
+      if(r){ cls = r.time<=DEADLINE ? 'ok' : 'late'; txt = r.time<=DEADLINE ? '✓' : '늦음'; }
+      else if(day<t){ cls='miss'; txt='–'; }
+      else cls='none';
+      var td=el('td','c'); td.appendChild(el('div',cls,txt)); tr.appendChild(td);
+    }
+    tb.appendChild(tr);
+  });
+}
+
+function renderPlan(){
+  var rules=[['필수','매일 저녁 9시까지 녹음해서 올려요'],['필수','하루도 빠짐없이 매일 해요'],['필수','일주일 동안 같은 구절을 읊조리고 암송해요'],['선택','다른 분 녹음을 듣고 반응하면 더 좋아요']];
+  var r=$('rules'); r.innerHTML='';
+  rules.forEach(function(x){ var d=el('div','rule'); var tg=el('span','tag '+(x[0]==='필수'?'must':'opt'),x[0]); d.appendChild(tg); d.appendChild(el('span',null,x[1])); d.lastChild.style.fontSize='14px'; r.appendChild(d); });
+  var w=$('weeks'); w.innerHTML=''; var s=dnum(START);
+  WEEKS.forEach(function(x,i){ var d=el('div','wk'+(i===weekNo()-1?' cur':'')); d.appendChild(el('b',null,(i+1)+'주차')); var rf=el('span',null,x.ref); rf.style.cssText='flex:1;font-family:"Nanum Myeongjo","Batang",serif;font-size:16px;font-weight:700'; d.appendChild(rf); var end = i===WEEKS.length-1 ? s+i*7+6 : s+i*7+6; d.appendChild(el('span','who',md(s+i*7)+'~'+md(end))); w.appendChild(d); });
+}
+
+function render(){ renderToday(); renderListen(); renderBoard(); renderPlan(); }
+
+/* --- 동작 --- */
+function go(t){ tab=t; document.querySelectorAll('.page').forEach(function(p){ p.classList.toggle('cur', p.id==='p-'+t); }); document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('cur', b.getAttribute('data-go')===t); }); window.scrollTo(0,0); }
+document.querySelectorAll('[data-go]').forEach(function(b){ b.onclick=function(){ go(b.getAttribute('data-go')); }; });
+$('hideBtn').onclick=function(){ hide=!hide; renderToday(); };
+$('meBtn').onclick=function(){ openNames(); };
+
+function openNames(){ var n=$('names'); n.innerHTML=''; MEMBERS.forEach(function(m){ var b=el('button',null,m); b.onclick=function(){ me=m; store('me',m); $('namePick').classList.remove('show'); render(); }; n.appendChild(b); }); $('namePick').classList.add('show'); }
+
+function applyState(s){ state=s; if(s.members && s.members.length){ MEMBERS=s.members; if(me && MEMBERS.indexOf(me)<0){ me=null; store('me',null); } if(!me && !$('namePick').classList.contains('show')) openNames(); } }
+function refresh(){ return api('getState').then(function(s){ applyState(s); render(); }).catch(function(e){ toast('불러오지 못했어요: '+e); }); }
+
+function pickMime(){ var c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/aac','audio/ogg']; if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return ''; for(var i=0;i<c.length;i++){ if(MediaRecorder.isTypeSupported(c[i])) return c[i]; } return ''; }
+
+$('micBtn').onclick=function(){
+  if(!me){ openNames(); return; }
+  if(mediaRec && mediaRec.state==='recording'){ mediaRec.stop(); return; }
+  if(noMic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+    if(isIOS){ toast('음성 메모로 녹음한 파일을 골라 주세요'); $('fileIn').click(); } else { $('capIn').click(); }
+    return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    stream=st; chunks=[]; var mt=pickMime();
+    mediaRec = mt ? new MediaRecorder(st,{mimeType:mt}) : new MediaRecorder(st);
+    mediaRec.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+    mediaRec.onstop=function(){
+      clearInterval(recTimer); stream.getTracks().forEach(function(t){t.stop();});
+      recSec=Math.round((Date.now()-recStart)/1000);
+      recBlob=new Blob(chunks,{type:(mediaRec.mimeType||mt||'audio/webm').split(';')[0]});
+      $('preview').src=URL.createObjectURL(recBlob);
+      $('micBtn').classList.remove('on'); $('recIdle').style.display='none'; $('recDone').style.display='flex';
+    };
+    mediaRec.start(); recStart=Date.now(); $('micBtn').classList.add('on');
+    $('recTitle').textContent='녹음 중 · 0:00'; $('recLabel').textContent='다시 누르면 멈춰요 (최대 3분)';
+    recTimer=setInterval(function(){ var s=Math.round((Date.now()-recStart)/1000); $('recTitle').textContent='녹음 중 · '+Math.floor(s/60)+':'+('0'+s%60).slice(-2); if(s>=180) mediaRec.stop(); },500);
+  }).catch(function(){ noMic=true; store('noMic','1'); setMicLabel(); toast(isIOS ? '아이폰은 "음성 메모" 앱으로 녹음한 뒤 마이크를 다시 눌러 파일을 골라 주세요' : '이 화면에서는 바로 녹음이 안 돼요. 마이크를 한 번 더 누르면 폰 녹음기가 열려요'); });
+};
+
+$('redoBtn').onclick=function(){ recBlob=null; $('recDone').style.display='none'; $('recIdle').style.display='flex'; $('recTitle').textContent='오늘 녹음 올리기'; $('recLabel').textContent='본문 가리고 · "시편 90편"부터'; setMicLabel(); };
+$('sendBtn').onclick=function(){ if(recBlob) sendBlob(recBlob, recSec); };
+$('fileBtn').onclick=function(){ if(!me){ openNames(); return; } $('fileIn').click(); };
+$('capIn').onchange=$('fileIn').onchange=function(e){ var f=e.target.files[0]; e.target.value=''; if(!f) return; if(f.size>10*1024*1024){ toast('파일이 너무 커요 (10MB까지)'); return; } var a=new Audio(); a.preload='metadata'; a.onloadedmetadata=function(){ sendBlob(f, isFinite(a.duration)?Math.round(a.duration):0); }; a.onerror=function(){ sendBlob(f,0); }; a.src=URL.createObjectURL(f); };
+
+function sendBlob(blob, sec){
+  var btn=$('sendBtn'); btn.disabled=true; btn.textContent='올리는 중…'; toast('올리는 중이에요…');
+  var fr=new FileReader();
+  fr.onload=function(){
+    var b64=String(fr.result).split(',')[1];
+    var mime=blob.type || 'audio/mp4';
+    api('upload',[me,b64,mime,sec]).then(function(s){ applyState(s); btn.disabled=false; btn.textContent='올리기'; $('redoBtn').onclick(); render(); toast('올렸어요! 오늘도 수고하셨어요'); })
+      .catch(function(e){ btn.disabled=false; btn.textContent='올리기'; toast('올리지 못했어요: '+e); });
+  };
+  fr.readAsDataURL(blob);
+}
+
+function togglePlay(id){
+  if(player && playingId===id){ player.pause(); playingId=null; renderListen(); return; }
+  if(player){ player.pause(); }
+  playingId=id; renderListen();
+  var start=function(url){ if(playingId!==id) return; player=new Audio(url); player.onended=function(){ playingId=null; renderListen(); }; player.play().catch(function(){ toast('재생하지 못했어요'); playingId=null; renderListen(); }); };
+  if(audioCache[id]) return start(audioCache[id]);
+  toast('불러오는 중…');
+  api('getAudio',[id]).then(function(a){ var bin=atob(a.b64), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); audioCache[id]=URL.createObjectURL(new Blob([u],{type:a.mime})); start(audioCache[id]); })
+    .catch(function(e){ toast('불러오지 못했어요: '+e); playingId=null; renderListen(); });
+}
+
+function doReact(id,t){ if(!me){ openNames(); return; } api('react',[id,me,t]).then(function(s){ applyState(s); renderListen(); }).catch(function(e){ toast('반응을 남기지 못했어요: '+e); }); }
+
+var noMic = load('noMic')==='1';
+var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+function setMicLabel(){ if(noMic && !(mediaRec && mediaRec.state==='recording')){ $('recLabel').textContent = isIOS ? '음성 메모로 녹음 → 공유 → 파일에 저장 → 마이크 눌러 파일 고르기' : '마이크를 누르면 폰 녹음기가 열려요 → 녹음 후 완료'; } }
+me = load('me'); setMicLabel();
+render(); refresh();
+setInterval(function(){ if(!document.hidden && !(mediaRec && mediaRec.state==='recording')) refresh(); }, 60000);
+</script>
+</body>
+</html>
