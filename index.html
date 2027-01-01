@@ -334,8 +334,9 @@ $('meBtn').onclick=function(){ openNames(); };
 
 function openNames(){ var n=$('names'); n.innerHTML=''; MEMBERS.forEach(function(m){ var b=el('button',null,m); b.onclick=function(){ me=m; store('me',m); $('namePick').classList.remove('show'); render(); }; n.appendChild(b); }); $('namePick').classList.add('show'); }
 
-function applyState(s){ state=s; if(s.members && s.members.length){ MEMBERS=s.members; if(me && MEMBERS.indexOf(me)<0){ me=null; store('me',null); } if(!me && !$('namePick').classList.contains('show')) openNames(); } }
-function refresh(){ return api('getState').then(function(s){ applyState(s); render(); }).catch(function(e){ toast('불러오지 못했어요: '+e); }); }
+var reqSeq=0, appliedSeq=0, pendingReact={};
+function applyState(s, my){ if(my!=null){ if(my<appliedSeq) return; appliedSeq=my; } state=s; if(s.members && s.members.length){ MEMBERS=s.members; if(me && MEMBERS.indexOf(me)<0){ me=null; store('me',null); } if(!me && !$('namePick').classList.contains('show')) openNames(); } }
+function refresh(){ if(Object.keys(pendingReact).length) return Promise.resolve(); var my=++reqSeq; return api('getState').then(function(s){ applyState(s,my); render(); }).catch(function(e){ toast('불러오지 못했어요: '+e); }); }
 
 function pickMime(){ var c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/aac','audio/ogg']; if(!window.MediaRecorder||!MediaRecorder.isTypeSupported) return ''; for(var i=0;i<c.length;i++){ if(MediaRecorder.isTypeSupported(c[i])) return c[i]; } return ''; }
 
@@ -375,7 +376,7 @@ function sendBlob(blob, sec){
   fr.onload=function(){
     var b64=String(fr.result).split(',')[1];
     var mime=blob.type || 'audio/mp4';
-    api('upload',[me,b64,mime,sec]).then(function(s){ applyState(s); btn.disabled=false; btn.textContent='올리기'; $('redoBtn').onclick(); render(); toast('올렸어요! 오늘도 수고하셨어요'); })
+    var my=++reqSeq; api('upload',[me,b64,mime,sec]).then(function(s){ applyState(s,my); btn.disabled=false; btn.textContent='올리기'; $('redoBtn').onclick(); render(); toast('올렸어요! 오늘도 수고하셨어요'); })
       .catch(function(e){ btn.disabled=false; btn.textContent='올리기'; toast('올리지 못했어요: '+e); });
   };
   fr.readAsDataURL(blob);
@@ -392,7 +393,19 @@ function togglePlay(id){
     .catch(function(e){ toast('불러오지 못했어요: '+e); playingId=null; renderListen(); });
 }
 
-function doReact(id,t){ if(!me){ openNames(); return; } api('react',[id,me,t]).then(function(s){ applyState(s); renderListen(); }).catch(function(e){ toast('반응을 남기지 못했어요: '+e); }); }
+function doReact(id,t){
+  if(!me){ openNames(); return; }
+  if(pendingReact[id]) return;                 // 저장 중에는 한 번만
+  pendingReact[id]=true;
+  // 화면에 먼저 반영 (서버 응답을 기다리지 않음)
+  var rx=state.reactions.slice(), i=-1;
+  for(var k=0;k<rx.length;k++){ if(rx[k].id===id && rx[k].who===me){ i=k; break; } }
+  if(i>=0){ if(rx[i].type===t) rx.splice(i,1); else rx[i]={id:id,who:me,type:t}; } else rx.push({id:id,who:me,type:t});
+  var before=state.reactions; state.reactions=rx; renderListen();
+  var my=++reqSeq;
+  api('react',[id,me,t]).then(function(s){ delete pendingReact[id]; applyState(s,my); renderListen(); })
+    .catch(function(e){ delete pendingReact[id]; state.reactions=before; renderListen(); toast('반응을 남기지 못했어요: '+e); });
+}
 
 var noMic = load('noMic')==='1';
 var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
