@@ -332,6 +332,7 @@ $('micBtn').onclick=function(){
   if(noMic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
     if(isIOS){ toast('음성 메모로 녹음한 파일을 골라 주세요'); $('fileIn').click(); } else { $('capIn').click(); }
     return; }
+  stopPreview();
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
     stream=st; chunks=[]; var mt=pickMime();
     mediaRec = mt ? new MediaRecorder(st,{mimeType:mt}) : new MediaRecorder(st);
@@ -349,7 +350,8 @@ $('micBtn').onclick=function(){
   }).catch(function(){ noMic=true; store('noMic','1'); setMicLabel(); toast(isIOS ? '아이폰은 "음성 메모" 앱으로 녹음한 뒤 마이크를 다시 눌러 파일을 골라 주세요' : '이 화면에서는 바로 녹음이 안 돼요. 마이크를 한 번 더 누르면 폰 녹음기가 열려요'); });
 };
 
-$('redoBtn').onclick=function(){ recBlob=null; $('recDone').style.display='none'; $('recIdle').style.display='flex'; $('recTitle').textContent='오늘 녹음 올리기'; $('recLabel').textContent='본문 가리고 · "시편 90편"부터'; setMicLabel(); };
+function stopPreview(){ var p=$('preview'); try{ p.pause(); }catch(e){} if(p.src && p.src.indexOf('blob:')===0){ try{ URL.revokeObjectURL(p.src); }catch(e){} } p.removeAttribute('src'); try{ p.load(); }catch(e){} }
+$('redoBtn').onclick=function(){ stopPreview(); recBlob=null; $('recDone').style.display='none'; $('recIdle').style.display='flex'; $('recTitle').textContent='오늘 녹음 올리기'; $('recLabel').textContent='본문 가리고 · "시편 90편"부터'; setMicLabel(); };
 $('sendBtn').onclick=function(){ if(recBlob) sendBlob(recBlob, recSec); };
 $('fileBtn').onclick=function(){ if(!me){ openNames(); return; } $('fileIn').click(); };
 $('capIn').onchange=$('fileIn').onchange=function(e){ var f=e.target.files[0]; e.target.value=''; if(!f) return; if(f.size>10*1024*1024){ toast('파일이 너무 커요 (10MB까지)'); return; } var a=new Audio(); a.preload='metadata'; a.onloadedmetadata=function(){ sendBlob(f, isFinite(a.duration)?Math.round(a.duration):0); }; a.onerror=function(){ sendBlob(f,0); }; a.src=URL.createObjectURL(f); };
