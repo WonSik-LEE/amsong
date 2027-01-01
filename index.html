@@ -290,6 +290,12 @@ function renderListen(){
     REACTIONS.forEach(function(t){ var c=el('button','chip'+(mine&&mine.type===t?' sel':''), t); c.onclick=function(){ doReact(r.id,t); }; ch.appendChild(c); });
     it.appendChild(ch);
     if(rx.length){ it.appendChild(el('div','who', rx.map(function(x){return x.who.split(' ')[0]+' '+x.type;}).join(' · '))); }
+    if(me && r.name===me){
+      var del=el('button','chip', delAsk===r.id ? '정말 삭제할까요? 한 번 더 누르면 삭제' : '내 녹음 삭제');
+      del.style.cssText='align-self:flex-start;border-color:'+(delAsk===r.id?'#c0392b':'#e3ded4')+';color:'+(delAsk===r.id?'#c0392b':'#7a8496');
+      del.onclick=function(){ doDelete(r.id); };
+      it.appendChild(del);
+    }
     list.appendChild(it);
   });
 }
@@ -334,7 +340,7 @@ $('meBtn').onclick=function(){ openNames(); };
 
 function openNames(){ var n=$('names'); n.innerHTML=''; MEMBERS.forEach(function(m){ var b=el('button',null,m); b.onclick=function(){ me=m; store('me',m); $('namePick').classList.remove('show'); render(); }; n.appendChild(b); }); $('namePick').classList.add('show'); }
 
-var reqSeq=0, appliedSeq=0, pendingReact={};
+var reqSeq=0, appliedSeq=0, pendingReact={}, delAsk=null, delBusy=false;
 function applyState(s, my){ if(my!=null){ if(my<appliedSeq) return; appliedSeq=my; } state=s; if(s.members && s.members.length){ MEMBERS=s.members; if(me && MEMBERS.indexOf(me)<0){ me=null; store('me',null); } if(!me && !$('namePick').classList.contains('show')) openNames(); } }
 function refresh(){ if(Object.keys(pendingReact).length) return Promise.resolve(); var my=++reqSeq; return api('getState').then(function(s){ applyState(s,my); render(); }).catch(function(e){ toast('불러오지 못했어요: '+e); }); }
 
@@ -393,6 +399,15 @@ function togglePlay(id){
     .catch(function(e){ toast('불러오지 못했어요: '+e); playingId=null; renderListen(); });
 }
 
+function doDelete(id){
+  if(delBusy) return;
+  if(delAsk!==id){ delAsk=id; renderListen(); setTimeout(function(){ if(delAsk===id){ delAsk=null; renderListen(); } },5000); return; }
+  delAsk=null; delBusy=true; toast('삭제하는 중…');
+  if(player && playingId===id){ player.pause(); playingId=null; }
+  var my=++reqSeq;
+  api('deleteRecording',[id,me]).then(function(s){ delBusy=false; delete audioCache[id]; applyState(s,my); render(); toast('삭제했어요'); })
+    .catch(function(e){ delBusy=false; renderListen(); toast('삭제하지 못했어요: '+e); });
+}
 function doReact(id,t){
   if(!me){ openNames(); return; }
   if(pendingReact[id]) return;                 // 저장 중에는 한 번만
