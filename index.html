@@ -235,7 +235,7 @@ function dstr(n){ var d=new Date(n*86400000); return d.getUTCFullYear()+'-'+('0'
 var WD = ['일','월','화','수','목','금','토'];
 function wd(n){ return WD[new Date(n*86400000).getUTCDay()]; }
 function md(n){ var d=new Date(n*86400000); return (d.getUTCMonth()+1)+'/'+d.getUTCDate(); }
-function today(){ return state.now ? state.now.slice(0,10) : dstr(Math.floor(Date.now()/86400000)); }
+function today(){ return state.now ? state.now.slice(0,10) : dstr(Math.floor((Date.now()+9*3600000)/86400000)); }  // 서버 시간 전에는 한국 시간(UTC+9)
 function dayIndex(){ return dnum(today()) - dnum(START); }
 function weekNo(){ var i=dayIndex(); return i<0 ? 1 : Math.min(WEEKS.length, Math.floor(i/7)+1); }
 
@@ -265,7 +265,7 @@ function renderToday(){
 
 function renderListen(){
   var t=dnum(today());
-  if(!listenDay) listenDay=today();
+  var valid=[dstr(t),dstr(t-1),dstr(t-2)]; if(!listenDay || valid.indexOf(listenDay)<0) listenDay=today();
   var chips=$('dayChips'); chips.innerHTML='';
   [0,1,2].forEach(function(k){ var ds=dstr(t-k); var b=el('button','chip'+(ds===listenDay?' sel':''), k===0?'오늘':k===1?'어제':md(t-k)+' ('+wd(t-k)+')'); b.onclick=function(){ listenDay=ds; renderListen(); }; chips.appendChild(b); });
   $('listenSub').textContent = WEEKS[weekNo()-1].ref+' · 듣고 반응하면 더 좋아요 (선택)';
